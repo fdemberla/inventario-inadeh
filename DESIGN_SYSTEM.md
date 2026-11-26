@@ -11,12 +11,12 @@ Botón reutilizable con múltiples variantes y tamaños.
 ```tsx
 import { Button } from "@/app/components/ui";
 
-// Variante primaria (verde)
+// Variante primaria (Azul INADEH)
 <Button variant="primary" size="md">
   Guardar
 </Button>
 
-// Variante secundaria (naranja)
+// Variante secundaria (Azul tonal)
 <Button variant="secondary" onClick={handleEdit}>
   Editar
 </Button>
@@ -319,33 +319,41 @@ Indican *para qué* es un color y cambian solos en modo oscuro: no hace falta es
 | `text-fg` / `text-fg-muted` | Texto principal / secundario |
 | `border-line` | Divisores y bordes decorativos |
 | `border-line-strong` | Borde de campos de formulario (≥ 3:1, WCAG 1.4.11) |
-| `bg-primary` `hover:bg-primary-hover` | Acción principal (verde) |
-| `bg-secondary` `hover:bg-secondary-hover` | Acción alternativa (naranja) |
+| `bg-primary` `hover:bg-primary-hover` | Acción principal (Azul INADEH) |
 | `bg-danger` `hover:bg-danger-hover` | Acción destructiva |
 | `text-on-primary` | Texto sobre cualquier color de relleno |
-| `text-accent` | Enlaces, navegación activa (azul) |
-| `text-success` / `text-warning` / `text-danger-fg` | Texto de estado |
+| `text-accent` | Títulos, enlaces, navegación activa (Azul) |
+| `bg-success` / `bg-warning` / `bg-info` | Indicadores de estado (Verde / Naranja / Azul), no texto |
+| `text-danger-fg` | Texto de error (excepción funcional) |
 | `ring-focus` / `outline-focus` | Foco de teclado |
 
 Todas las combinaciones texto/fondo cumplen **WCAG 2.1 AA (≥ 4.5:1)** en modo claro y oscuro, y el foco ≥ 3:1.
 
-### Paleta de marca
+### Paleta de marca (Manual de Identidad Corporativa INADEH 2022)
 
-| Token | Hex | Uso |
+**Regla:** solo los colores del manual, más sus tintes (mezcla con Blanco) y sombras (mezcla con Negro). No se agregan otros tonos ni degradados.
+
+| Token | Hex | Rol |
 |---|---|---|
-| `brand-azul` | `#004A98` | Marca, enlaces (texto blanco 8.6:1) |
-| `brand-azul-300` | `#80A5CC` | Azul sobre fondos oscuros |
-| `brand-verde` | `#44A147` | **Solo logo/íconos/bordes** (texto blanco 3.3:1 ✗) |
-| `brand-verde-700` / `-800` | `#337935` / `#2C692E` | Rellenos con texto blanco (5.4:1) |
-| `brand-naranja` | `#ED7625` | **Solo logo/íconos/bordes** (texto blanco 2.9:1 ✗) |
-| `brand-naranja-700` / `-800` | `#B2591C` / `#9A4D18` | Rellenos con texto blanco (4.8:1) |
-| `brand-gris` / `brand-gris-50` | `#D1D3D4` / `#F1F2F3` | Bordes / fondo de la app |
+| `brand-azul` | `#004A98` (Pantone 2945 C) | **Dominante**: acción principal, títulos, enlaces. Texto blanco sobre azul: 8.63:1 |
+| `brand-verde` | `#44A147` (Pantone 7738 C) | Apoyo: indicadores de éxito, segunda serie de gráficos. **No es color de texto** (3.26:1) |
+| `brand-naranja` | `#ED7625` (Pantone 158 C) | Acento: íconos decorativos e indicadores de aviso. **No es color de texto** (2.91:1) |
+| `brand-gris` | `#D1D3D4` | Bordes y divisores; el fondo de la app es Gris al 30% |
+| Blanco / Negro | | Superficies y texto (el texto neutro es Negro al 87% y al 64%) |
 
-**Regla:** nunca texto blanco sobre `brand-verde` o `brand-naranja`; usa `bg-primary` / `bg-secondary`.
+**Reglas de uso:**
+- Texto sobre fondo claro: Negro o Azul (títulos de página y cifras en Azul). Texto sobre Azul: Blanco.
+- Botón principal: `primary` (Azul). Secundario: `secondary` (Azul tonal). Sobre fondos azules: `inverse` (blanco con texto azul).
+- El estado (éxito, aviso, error) va en un indicador (punto, ícono o barra lateral), nunca como color del texto.
+- Logo: siempre el archivo oficial, sin recortes ni efectos, sobre blanco (o la versión blanca sobre Azul), con área de protección.
+
+**Excepciones a confirmar con Comunicación:**
+- **Rojo de error** (`--danger`): no está en la paleta, pero los errores y las acciones destructivas deben reconocerse.
+- **Modo oscuro**: el manual no lo define; se deriva de Negro (superficies), Blanco (texto) y Azul aclarado con Blanco al 50% (enlaces y foco).
 
 ### Otros tokens
 
-- Tipografía: `font-sans` = Geist, `font-mono` = Geist Mono (cargadas con `next/font` en `app/layout.tsx`).
+- Tipografía (manual de marca): `font-sans` = **Roboto Condensed** (cuerpo e interfaz) y `font-display` = **Barlow Condensed** (títulos `h1`–`h3`), cargadas con `next/font` en `app/layout.tsx`.
 - Animaciones: `animate-fade-in`, `animate-zoom-in`, `animate-slide-up`. Todas se desactivan con `prefers-reduced-motion`.
 
 ---

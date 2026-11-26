@@ -65,14 +65,9 @@ export default function SidebarComponent({ user }: SidebarComponentProps) {
   return (
     <div className="bg-brand-azul sticky top-0 flex h-screen w-72 flex-col text-white">
       <div className="flex flex-col items-center gap-3 border-b border-white/20 p-6">
-        <div className="flex h-12 w-12 items-center justify-center rounded-full bg-white/20">
-          <Image
-            src={withBasePath("/favicon.png")}
-            alt="INADEH Inventario"
-            width={48}
-            height={48}
-            className="rounded-full"
-          />
+        {/* Brand: the colour logo only on white, uncropped, with clear space */}
+        <div className="flex items-center justify-center rounded-2xl bg-white p-3">
+          <Image src={withBasePath("/favicon.png")} alt="INADEH" width={45} height={45} unoptimized />
         </div>
         <p className="max-w-full truncate text-lg font-bold">Hola, {user.username}</p>
       </div>
@@ -94,7 +89,7 @@ export default function SidebarComponent({ user }: SidebarComponentProps) {
       <div className="border-t border-white/20 p-4">
         <Button
           onClick={handleLogout}
-          variant="danger"
+          variant="inverse"
           className="w-full"
           leftIcon={<LogOut className="h-4 w-4" aria-hidden="true" />}
         >

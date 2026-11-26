@@ -149,7 +149,7 @@ export default function BottomMenu({ user }: { user: User }) {
               <button
                 type="button"
                 onClick={handleLogout}
-                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-medium text-danger-fg hover:bg-danger/10 focus-visible:outline-2 focus-visible:outline-danger-fg"
+                className="flex min-h-12 w-full items-center gap-3 rounded-xl px-3 text-left text-base font-medium text-fg hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <LogOut className="h-5 w-5" aria-hidden="true" />
                 Cerrar sesión

@@ -39,14 +39,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
 }) => {
   return (
     <div className="relative min-h-full space-y-6 py-2">
-      {/* Animated Mesh Gradient Background */}
-      <div className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
-        <div className="absolute -top-[10%] -left-[10%] h-[50%] w-[50%] rounded-full bg-brand-azul/15 dark:bg-brand-azul/10 blur-[120px] animate-pulse duration-[8000ms]" />
-        <div className="absolute top-[20%] -right-[10%] h-[50%] w-[50%] rounded-full bg-brand-verde/15 dark:bg-brand-verde/10 blur-[120px] animate-pulse duration-[10000ms] delay-700" />
-        <div className="absolute -bottom-[10%] left-[20%] h-[60%] w-[60%] rounded-full bg-brand-naranja/10 dark:bg-brand-naranja/5 blur-[120px] animate-pulse duration-[12000ms] delay-1000" />
-      </div>
-
-      <div className="relative z-10 space-y-6">
+      <div className="space-y-6">
         {/* Breadcrumbs */}
         {breadcrumbs && breadcrumbs.length > 0 && (
           <nav className="flex items-center gap-2 text-sm" aria-label="Breadcrumb">
@@ -99,7 +92,7 @@ const PageLayout: React.FC<PageLayoutProps> = ({
           )}
 
           {/* Título */}
-          <h1 className="text-3xl font-bold text-fg md:text-4xl">
+          <h1 className="text-accent text-3xl font-bold md:text-4xl">
             {title}
           </h1>
 

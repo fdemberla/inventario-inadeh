@@ -115,10 +115,12 @@ export default function OfflineStatusBanner({
           ? "info"
           : "success";
   const toneClasses: Record<string, string> = {
-    warning: "border-warning/40 bg-warning/10 text-warning",
-    danger: "border-danger-fg/40 bg-danger/10 text-danger-fg",
-    info: "border-accent/30 bg-accent/10 text-accent",
-    success: "border-success/30 bg-success/10 text-success",
+    // Neutral text; status colour on the left bar and the icon (brand:
+    // Verde/Naranja are not text colours)
+    warning: "border-l-warning [&_svg]:text-warning",
+    danger: "border-l-danger [&_svg]:text-danger-fg",
+    info: "border-l-info [&_svg]:text-info",
+    success: "border-l-success [&_svg]:text-success",
   };
 
   // Don't show banner if online and no pending scans
@@ -135,7 +137,7 @@ export default function OfflineStatusBanner({
     <div
       role="status"
       aria-live="polite"
-      className={`rounded-xl border p-3 ${toneClasses[tone]} ${className}`}
+      className={`border-line bg-surface text-fg rounded-xl border border-l-4 p-3 ${toneClasses[tone]} ${className}`}
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">

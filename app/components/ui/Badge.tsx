@@ -7,13 +7,15 @@ export interface BadgeProps extends React.HTMLAttributes<HTMLSpanElement> {
   tone?: BadgeTone;
 }
 
-// Tinted background + strong text; every pair ≥ 4.5:1 in light and dark
+// Brand rule: Verde and Naranja are too light for text (3.26 / 2.91:1 on
+// white), so the status colour goes on an indicator — a dot, or the icon if
+// the badge has one — and the label stays in the neutral text colour.
 const tones: Record<BadgeTone, string> = {
-  neutral: "bg-surface-muted text-fg",
-  success: "bg-success/10 text-success",
-  warning: "bg-warning/10 text-warning",
-  danger: "bg-danger/10 text-danger-fg",
-  info: "bg-accent/10 text-accent",
+  neutral: "before:bg-line-strong [&_svg]:text-fg-muted",
+  success: "before:bg-success [&_svg]:text-success",
+  warning: "before:bg-warning [&_svg]:text-warning",
+  danger: "before:bg-danger [&_svg]:text-danger-fg",
+  info: "before:bg-info [&_svg]:text-info",
 };
 
 /**
@@ -27,7 +29,9 @@ const Badge = React.forwardRef<HTMLSpanElement, BadgeProps>(
     <span
       ref={ref}
       className={cn(
-        "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:h-3.5 [&_svg]:w-3.5",
+        "border-line bg-surface text-fg inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap [&_svg]:h-3.5 [&_svg]:w-3.5",
+        // status dot, hidden when the badge carries its own icon
+        "before:h-2 before:w-2 before:shrink-0 before:rounded-full before:content-[''] has-[svg]:before:hidden",
         tones[tone],
         className,
       )}

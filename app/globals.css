@@ -6,21 +6,21 @@
  * Design tokens — single source of truth (Tailwind v4 reads them from CSS;
  * there is no tailwind.config.ts). See DESIGN_SYSTEM.md.
  *
- * 1. Brand palette: the logo colours, plus darker shades that pass WCAG 2.1
- *    AA (≥ 4.5:1) behind white text. Use the logo colours for icons, borders
- *    and decoration; use the -700 shades for filled buttons and badges.
+ * Colour rule (Manual de Identidad Corporativa INADEH 2022): only the brand
+ * palette — Azul, Verde, Naranja, Gris, Blanco, Negro — plus tints (mixed
+ * with Blanco) and shades (mixed with Negro) of those colours. No other hues.
+ * The one functional exception is the error red (see --danger).
+ *
+ * Roles: Azul is the dominant institutional colour (actions, headings, links);
+ * Verde supports (secondary series, success indicators); Naranja is the
+ * accent for icons and highlights. Naranja on white is 2.91:1, so it is never
+ * the only carrier of information and never used for text.
  */
 @theme {
-  --color-brand-azul: #004a98; /* white text 8.63:1 */
-  --color-brand-azul-300: #80a5cc; /* azul for dark backgrounds, 6.90:1 on gray-900 */
-  --color-brand-naranja: #ed7625; /* logo only: white text 2.91:1 ✗ */
-  --color-brand-naranja-700: #b2591c; /* white text 4.84:1 */
-  --color-brand-naranja-800: #9a4d18; /* hover, 6.09:1 */
-  --color-brand-verde: #44a147; /* logo only: white text 3.26:1 ✗ */
-  --color-brand-verde-700: #337935; /* white text 5.35:1 */
-  --color-brand-verde-800: #2c692e; /* hover, 6.63:1 */
+  --color-brand-azul: #004a98; /* Pantone 2945 C — white text 8.63:1 */
+  --color-brand-verde: #44a147; /* Pantone 7738 C — 3.26:1 on white: graphics only */
+  --color-brand-naranja: #ed7625; /* Pantone 158 C — 2.91:1 on white: accents only */
   --color-brand-gris: #d1d3d4;
-  --color-brand-gris-50: #f1f2f3; /* app canvas */
 
   --animate-fade-in: fade-in 0.2s ease-out;
   --animate-zoom-in: zoom-in 0.2s ease-out;
@@ -41,74 +41,75 @@
 }
 
 /*
- * 2. Semantic tokens: what a colour is *for*. They switch automatically in
- *    dark mode (same media query as Tailwind's `dark:` variant), so
- *    components using them need no `dark:` duplicates.
+ * Semantic tokens: what a colour is *for*. They switch automatically in dark
+ * mode (same media query as Tailwind's `dark:` variant).
  *
  *    bg-canvas / bg-surface / bg-surface-muted      page, cards, subtle fills
  *    text-fg / text-fg-muted                        body text, secondary text
- *    border-line                                    dividers and decorative borders
- *    border-line-strong                             form-control borders (≥ 3:1)
- *    bg-primary / hover:bg-primary-hover            main action (verde)
- *    bg-secondary / hover:bg-secondary-hover        alternative action (naranja)
- *    bg-danger / hover:bg-danger-hover              destructive action
- *    text-on-primary                                text on any filled colour
- *    text-accent                                    links, active nav (azul)
- *    text-success / text-warning / text-danger-fg   status text
+ *    border-line / border-line-strong               dividers / form controls (≥ 3:1)
+ *    bg-primary / hover:bg-primary-hover            main action (Azul INADEH)
+ *    text-accent                                    headings, links, active nav (Azul)
+ *    bg-danger / text-danger-fg                     destructive actions, errors
+ *    success / warning / info                       status indicators (dots, icons)
  *    ring-focus / outline-focus                     keyboard focus
  *
- *    Every text/background pair below is ≥ 4.5:1 (WCAG 2.1 AA).
+ * Every text/background pair is ≥ 4.5:1 (WCAG 2.1 AA) in both themes.
  */
 :root {
-  --canvas: #f1f2f3;
-  --surface: #ffffff;
-  --surface-muted: #f9fafb;
-  --fg: #111827;
-  --fg-muted: #4b5563; /* 6.74:1 on canvas — gray-500 (4.31:1) is too light */
-  --line: #e5e7eb;
-  --line-strong: #6b7280; /* form-control borders: 4.83:1 on surface (WCAG 1.4.11 ≥ 3:1) */
-  --primary: #337935;
-  --primary-hover: #2c692e;
-  --secondary: #b2591c;
-  --secondary-hover: #9a4d18;
+  --canvas: #f1f2f2; /* Gris 30% */
+  --surface: #ffffff; /* Blanco */
+  --surface-muted: #f8f8f9; /* Gris 15% */
+  --fg: #212121; /* Negro 87% — 16.1:1 */
+  --fg-muted: #5c5c5c; /* Negro 64% — ≥ 5.9:1 on every surface */
+  --line: #d1d3d4; /* Gris */
+  --line-strong: #737373; /* Negro 55% — form controls ≥ 3:1 */
+  --primary: #004a98; /* Azul — white text 8.63:1 */
+  --primary-hover: #003f81; /* Azul + Negro 15% */
+  --on-primary: #ffffff;
+  --accent: #004a98; /* Azul — text on light backgrounds (manual §3) */
+  --focus: #004a98;
+  /* Functional exception: error/destructive red is not in the brand palette,
+     but errors must be recognisable. Confirm with Comunicación. */
   --danger: #dc2626;
   --danger-hover: #b91c1c;
-  --on-primary: #ffffff;
-  --accent: #004a98;
-  --success: #2c692e;
-  --warning: #92400e;
   --danger-fg: #b91c1c;
-  --focus: #004a98;
-  /* Chart series (validated with the dataviz validator: lightness band,
-     chroma, CVD ΔE ≥ 22, contrast ≥ 3:1 vs surface). Brand hues. */
-  --chart-receipts: #0a56a8;
-  --chart-shipments: #b2591c;
+  /* Status indicators (dots, icons next to text — never text colour) */
+  --success: #44a147; /* Verde */
+  --warning: #ed7625; /* Naranja */
+  --info: #004a98; /* Azul */
+  /* Chart series: Azul + Verde (dataviz validator: CVD ΔE 32, contrast ≥ 3:1;
+     lightness band misses by 0.011 because the brand Azul is mandated). */
+  --chart-receipts: #004a98;
+  --chart-shipments: #44a147;
 }
 
+/* The manual does not define a dark theme: it is derived from the same
+   palette (Negro shades for surfaces, Blanco tints for text, Azul tinted
+   with Blanco where plain Azul would be unreadable on dark). */
 @media (prefers-color-scheme: dark) {
   :root {
-    --canvas: #111827;
-    --surface: #1f2937;
-    --surface-muted: #2a3443; /* every text token ≥ 4.5:1 on it (was #374151: accent 4.01) */
-    --fg: #f3f4f6;
-    --fg-muted: #9ca3af; /* 5.78:1 on surface */
-    --line: #374151;
-    --line-strong: #9ca3af; /* 5.78:1 on surface */
-    --accent: #80a5cc;
-    --success: #6fbf72;
-    --warning: #fbbf24;
-    --danger-fg: #f87171;
+    --canvas: #121212; /* Negro 93% */
+    --surface: #1f1f1f; /* Negro 88% */
+    --surface-muted: #2a2a2a; /* Negro 83.5% */
+    --fg: #ebebeb; /* Blanco 92% */
+    --fg-muted: #a3a3a3; /* Blanco 64% — ≥ 5.7:1 */
+    --line: #3d3d3d;
+    --line-strong: #8f8f8f;
+    --primary-hover: #2665a7; /* Azul + Blanco 15% — white text 6.0:1 */
+    --accent: #80a5cc; /* Azul + Blanco 50% — 6.9:1 on surface */
     --focus: #80a5cc;
-    --chart-receipts: #4f86c6;
-    --chart-shipments: #d9691d;
+    --danger-fg: #f87171;
+    --info: #80a5cc;
+    --chart-receipts: #4d80b7; /* Azul + Blanco 30% (all validator checks pass) */
+    --chart-shipments: #44a147;
   }
 }
 
 @theme inline {
-  /* Geist is loaded in app/layout.tsx via next/font, which defines
-     --font-geist-* on <body>; `inline` makes font-sans resolve there. */
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, "Cascadia Code", monospace;
+  /* Brand fonts, loaded with next/font in app/layout.tsx (which defines the
+     --font-* variables on <body>; `inline` makes the utilities resolve there). */
+  --font-sans: var(--font-roboto-condensed), "Arial Narrow", Arial, sans-serif;
+  --font-display: var(--font-barlow-condensed), "Arial Narrow", Arial, sans-serif;
 
   --color-canvas: var(--canvas);
   --color-surface: var(--surface);
@@ -119,18 +120,27 @@
   --color-line-strong: var(--line-strong);
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
-  --color-secondary: var(--secondary);
-  --color-secondary-hover: var(--secondary-hover);
-  --color-danger: var(--danger);
-  --color-danger-hover: var(--danger-hover);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
+  --color-focus: var(--focus);
+  --color-danger: var(--danger);
+  --color-danger-hover: var(--danger-hover);
+  --color-danger-fg: var(--danger-fg);
   --color-success: var(--success);
   --color-warning: var(--warning);
-  --color-danger-fg: var(--danger-fg);
-  --color-focus: var(--focus);
+  --color-info: var(--info);
   --color-chart-receipts: var(--chart-receipts);
   --color-chart-shipments: var(--chart-shipments);
+}
+
+/* Headings use the complementary brand family (Barlow Condensed). */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
 }
 
 /* Respect users who ask for less motion (WCAG 2.3.3) */

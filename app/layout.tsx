@@ -1,29 +1,37 @@
 import React from "react";
 import { ThemeModeScript } from "flowbite-react";
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Barlow_Condensed, Roboto_Condensed } from "next/font/google";
 import "./globals.css";
 import { Toaster } from "react-hot-toast";
 import ServiceWorkerRegister from "./components/ServiceWorkerRegister";
 import { Providers } from "./components/Providers";
 import { withBasePath } from "@/lib/utils";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+// INADEH brand typography (Manual de Identidad Corporativa 2022):
+// Roboto Condensed = main family (body and interface),
+// Barlow Condensed = complementary family (headings).
+const robotoCondensed = Roboto_Condensed({
+  variable: "--font-roboto-condensed",
   subsets: ["latin"],
+  weight: ["400", "500", "700"],
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
+const barlowCondensed = Barlow_Condensed({
+  variable: "--font-barlow-condensed",
   subsets: ["latin"],
+  weight: ["600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Inventario INADEH",
-  description: "It's a simple progressive web application made with NextJS",
+  description:
+    "Sistema de inventario del Instituto Nacional de Formación Profesional y Capacitación para el Desarrollo Humano (INADEH).",
   generator: "Next.js",
   manifest: withBasePath("/manifest.json"),
-  keywords: ["nextjs", "next14", "pwa", "next-pwa"],
+  keywords: ["INADEH", "inventario", "almacenes", "depósitos"],
   authors: [
     {
       name: "fdemberla",
@@ -40,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [{ media: "(prefers-color-scheme: dark)", color: "#fff" }],
+  themeColor: "#004A98", // Azul INADEH
   width: "device-width",
   initialScale: 1,
   minimumScale: 1,
@@ -59,7 +67,7 @@ export default function RootLayout({
         <meta name="mobile-web-app-capable" content="yes" />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} min-h-screen bg-canvas font-sans text-fg antialiased`}
+        className={`${robotoCondensed.variable} ${barlowCondensed.variable} min-h-screen bg-canvas font-sans text-fg antialiased`}
       >
         <Providers>
           <ThemeModeScript />

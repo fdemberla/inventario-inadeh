@@ -17,11 +17,12 @@ export function KpiTile({ label, value, detail, icon: Icon, status }: KpiTilePro
     <div className="border-line bg-surface flex flex-col gap-3 rounded-2xl border p-4 shadow-sm sm:p-5">
       <div className="flex items-start justify-between gap-3">
         <p className="text-fg-muted text-sm font-semibold">{label}</p>
-        <span className="bg-accent/10 text-accent flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
+        {/* Naranja = icon accent (manual §3); decorative, the label carries meaning */}
+        <span className="bg-brand-naranja/10 text-brand-naranja flex h-9 w-9 shrink-0 items-center justify-center rounded-xl">
           <Icon className="h-5 w-5" aria-hidden="true" />
         </span>
       </div>
-      <p className="text-fg text-3xl font-bold tracking-tight tabular-nums">{value}</p>
+      <p className="text-accent font-display text-3xl font-bold tracking-tight tabular-nums">{value}</p>
       <div className="mt-auto flex flex-wrap items-center gap-2">
         {status && <Badge tone={status.tone}>{status.label}</Badge>}
         {detail && <p className="text-fg-muted text-xs">{detail}</p>}
