@@ -58,6 +58,10 @@ export async function GET(
       JOIN dbo.Products p ON i.ProductID = p.ProductID
       JOIN dbo.UnitsOfMeasurement uom  ON p.UnitID = uom.UnitID
       WHERE i.WarehouseID = @param0
+        -- Items at 0 are hidden from every inventory list (warehouse view,
+        -- dashboard cards). The row stays in the DB so history and the
+        -- "already in this warehouse" check keep working.
+        AND i.QuantityOnHand > 0
       ORDER BY p.ProductName ASC
       `,
       [Number(warehouseId)],

@@ -23,7 +23,6 @@ export default function InventoryPage() {
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [lastUpdated, setLastUpdated] = useState<Date | null>(null);
   const [modalItem, setModalItem] = useState<InventoryItem | null>(null);
-  const [showZero, setShowZero] = useState(false);
 
   const selectedWarehouseId = params?.id as string;
 
@@ -151,22 +150,11 @@ export default function InventoryPage() {
 
         <DataTable
           caption="Inventario de la bodega"
-          data={showZero ? inventory : inventory.filter((item) => item.QuantityOnHand > 0)}
+          // Items at 0 are hidden: the API already excludes them; this also
+          // drops one the moment it is set to 0, before the list reloads.
+          data={inventory.filter((item) => item.QuantityOnHand > 0)}
           columns={columns}
-          emptyMessage={
-            showZero ? "No hay productos en esta bodega." : "No hay productos con stock."
-          }
-          toolbar={
-            <label className="text-fg flex min-h-11 cursor-pointer items-center gap-2 text-sm font-medium">
-              <input
-                type="checkbox"
-                checked={showZero}
-                onChange={(e) => setShowZero(e.target.checked)}
-                className="accent-brand-azul h-5 w-5 cursor-pointer"
-              />
-              Ver productos sin stock
-            </label>
-          }
+          emptyMessage="No hay productos con stock en esta bodega."
         />
       </div>
     </PageLayout>
