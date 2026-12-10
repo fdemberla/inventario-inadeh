@@ -13,14 +13,16 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // Acción principal (verde de marca, tono AA)
+        // Acción principal: Azul INADEH (color dominante; texto blanco 8.63:1)
         primary: "bg-primary text-on-primary shadow-sm hover:bg-primary-hover",
-        // Acción alternativa (naranja de marca, tono AA)
-        secondary: "bg-secondary text-on-primary shadow-sm hover:bg-secondary-hover",
+        // Acción alternativa: Azul tonal (el azul sigue siendo el dominante)
+        secondary: "bg-accent/10 text-accent hover:bg-accent/20",
         // Acción destructiva
         danger: "bg-danger text-on-primary shadow-sm hover:bg-danger-hover",
         // Acción terciaria sin fondo
         ghost: "bg-transparent text-fg hover:bg-surface-muted",
+        // Sobre fondo Azul INADEH (Sidebar, paneles azules): blanco con texto azul, 8.63:1
+        inverse: "bg-white text-brand-azul shadow-sm hover:bg-brand-gris",
         // Con borde (azul de marca)
         outline: "border-2 border-accent bg-transparent text-accent hover:bg-accent/10",
       },

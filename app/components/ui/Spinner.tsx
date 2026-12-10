@@ -13,11 +13,11 @@ const spinnerVariants = cva("animate-spin rounded-full", {
     color: {
       primary: "border-line border-t-accent",
       white: "border-white/30 border-t-white",
-      info: "border-blue-100 border-t-blue-600 dark:border-blue-900/30 dark:border-t-blue-400",
-      success: "border-green-100 border-t-green-600 dark:border-green-900/30 dark:border-t-green-400",
-      warning: "border-yellow-100 border-t-yellow-600 dark:border-yellow-900/30 dark:border-t-yellow-400",
-      danger: "border-red-100 border-t-red-600 dark:border-red-900/30 dark:border-t-red-400",
-      neutral: "border-gray-200 border-t-gray-600 dark:border-gray-700 dark:border-t-gray-400",
+      info: "border-line border-t-info",
+      success: "border-line border-t-brand-verde",
+      warning: "border-line border-t-brand-naranja",
+      danger: "border-line border-t-danger",
+      neutral: "border-line border-t-fg-muted",
     },
   },
   defaultVariants: {

@@ -180,59 +180,37 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-screen bg-surface-muted">
       {/* Lado Izquierdo: Branding y Fondo (oculto en móviles) */}
-      <div className="relative hidden w-full flex-col justify-between overflow-hidden bg-gradient-to-br from-brand-azul to-[#003070] p-12 lg:flex lg:w-1/2 xl:w-3/5">
-        {/* Mesh Gradient / Efectos de fondo */}
-        <div className="pointer-events-none absolute inset-0 z-0">
-          <div className="absolute -left-[10%] -top-[10%] h-[60%] w-[60%] animate-pulse rounded-full bg-white/10 blur-[120px] duration-[8000ms]" />
-          <div className="absolute -right-[10%] bottom-[10%] h-[50%] w-[50%] animate-pulse rounded-full bg-brand-verde/20 blur-[120px] duration-[10000ms] delay-700" />
-        </div>
-        
-        {/* Contenido branding */}
-        <div className="relative z-10 flex flex-col gap-6">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-white/10 p-3 shadow-[inset_0_1px_3px_rgba(255,255,255,0.3)] backdrop-blur-md">
-            <Image
-              src={withBasePath("/favicon.png")}
-              alt="Logo INADEH"
-              width={60}
-              height={60}
-              className="drop-shadow-lg"
-            />
+      <div className="bg-brand-azul relative hidden w-full flex-col justify-between p-12 text-white lg:flex lg:w-1/2 xl:w-3/5">
+        {/* Brand: solid Azul INADEH, white text, logo only on a white plate
+            with its protection area — no gradients, blurs or effects. */}
+        <div className="flex flex-col gap-8">
+          <div className="inline-flex w-fit items-center justify-center rounded-2xl bg-white p-4">
+            <Image src={withBasePath("/favicon.png")} alt="INADEH" width={45} height={45} unoptimized />
           </div>
           <div>
-            <h1 className="text-4xl font-extrabold text-white tracking-tight lg:text-5xl">
+            <h1 className="font-display text-4xl font-extrabold tracking-tight lg:text-5xl">
               Sistema de Inventario
             </h1>
-            <p className="mt-4 max-w-lg text-lg text-blue-100/90 leading-relaxed">
-              Plataforma centralizada para la gestión, control y auditoría de los recursos en todas nuestras sedes.
+            <p className="mt-4 max-w-lg text-lg leading-relaxed">
+              Gestión y control del inventario en todas las sedes del INADEH.
             </p>
           </div>
         </div>
 
-        {/* Footer del branding */}
-        <div className="relative z-10 text-sm text-blue-200/60">
-          &copy; {new Date().getFullYear()} INADEH. Todos los derechos reservados.
-        </div>
+        <p className="text-sm">
+          &copy; {new Date().getFullYear()} INADEH · inadeh.edu.pa
+        </p>
       </div>
 
       {/* Lado Derecho: Formulario de Login */}
       <div className="flex w-full flex-col justify-center px-6 py-12 sm:px-12 lg:w-1/2 xl:w-2/5 relative">
-        {/* En móviles, mostrar el logo aquí si se desea, o mesh gradients sutiles */}
-        <div className="pointer-events-none absolute inset-0 z-0 lg:hidden">
-          <div className="absolute -top-[20%] -right-[20%] h-[60%] w-[60%] rounded-full bg-brand-azul/10 blur-[100px]" />
-        </div>
-
         <div className="mx-auto w-full max-w-md relative z-10">
           <div className="mb-10 text-center lg:text-left">
             {/* Logo solo visible en móvil */}
-            <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand-azul/10 p-3 dark:bg-white/5 lg:hidden">
-              <Image
-                src={withBasePath("/favicon.png")}
-                alt="Logo INADEH"
-                width={60}
-                height={60}
-              />
+            <div className="border-line mx-auto mb-6 flex w-fit items-center justify-center rounded-2xl border bg-white p-4 lg:hidden">
+              <Image src={withBasePath("/favicon.png")} alt="INADEH" width={45} height={45} unoptimized />
             </div>
-            <h2 className="text-3xl font-bold tracking-tight text-fg">
+            <h2 className="text-accent text-3xl font-bold tracking-tight">
               Iniciar Sesión
             </h2>
             <p className="mt-2 text-sm text-fg-muted">

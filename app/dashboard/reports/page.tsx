@@ -55,9 +55,9 @@ export default function ReportsPage() {
   const getStatusDot = (status: string = "active") => {
     switch (status) {
       case "active":
-        return "bg-brand-verde shadow-[0_0_8px_rgba(16,185,129,0.6)]";
+        return "bg-brand-verde"; // no glow: the manual forbids effects
       case "maintenance":
-        return "bg-brand-naranja shadow-[0_0_8px_rgba(249,115,22,0.6)]";
+        return "bg-brand-naranja";
       default:
         return "bg-fg-muted";
     }
@@ -150,7 +150,7 @@ export default function ReportsPage() {
               <h3 className="mb-1.5 text-xl font-bold text-fg transition-colors group-hover:text-accent">
                 {warehouse.WarehouseName}
               </h3>
-              <p className="mb-3 font-mono text-sm font-medium text-brand-naranja-700 dark:text-brand-naranja">
+              <p className="mb-3 font-mono text-sm font-medium text-fg-muted">
                 {warehouse.WarehouseCode}
               </p>
               <p className="mb-6 text-sm text-fg-muted">
@@ -182,7 +182,7 @@ export default function ReportsPage() {
       {/* Summary Stats */}
       <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-3">
         <Card className="flex flex-col items-center justify-center p-6 text-center">
-          <div className="mb-2 text-4xl font-extrabold text-brand-verde drop-shadow-sm">
+          <div className="mb-2 font-display text-4xl font-extrabold text-accent">
             {warehouses.length}
           </div>
           <div className="text-sm font-semibold uppercase tracking-wider text-fg-muted">
@@ -191,7 +191,7 @@ export default function ReportsPage() {
         </Card>
 
         <Card className="flex flex-col items-center justify-center p-6 text-center">
-          <div className="mb-2 text-4xl font-extrabold text-accent drop-shadow-sm">
+          <div className="mb-2 font-display text-4xl font-extrabold text-accent">
             {new Set(warehouses.map((w) => w.ShortName)).size}
           </div>
           <div className="text-sm font-semibold uppercase tracking-wider text-fg-muted">
@@ -200,7 +200,7 @@ export default function ReportsPage() {
         </Card>
 
         <Card className="flex flex-col items-center justify-center p-6 text-center">
-          <div className="mb-2 text-4xl font-extrabold text-brand-naranja-700 dark:text-brand-naranja drop-shadow-sm">
+          <div className="mb-2 font-display text-4xl font-extrabold text-accent">
             {new Set(warehouses.map((w) => w.WarehouseCode)).size}
           </div>
           <div className="text-sm font-semibold uppercase tracking-wider text-fg-muted">

@@ -156,7 +156,7 @@ export default function WarehouseKpiPage() {
         {s && data && (
           <div className={`space-y-6 transition-opacity ${loading ? "opacity-60" : ""}`}>
             {movementLines === 0 && (
-              <p className="bg-warning/10 text-warning rounded-xl p-4 text-sm">
+              <p className="border-line border-l-warning bg-surface text-fg rounded-xl border border-l-4 p-4 text-sm">
                 No hubo movimientos en {days === 365 ? "los últimos 12 meses" : `los últimos ${days} días`}.
                 Los indicadores de stock (valor, faltantes, inmovilizado) siguen siendo válidos;
                 los de flujo aparecen en cero. Pruebe un período más largo.
