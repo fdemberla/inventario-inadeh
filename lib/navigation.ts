@@ -59,7 +59,7 @@ const NAV_SECTIONS: NavSection[] = [
     primary: true,
     links: [
       { label: "Ver Todos", path: "/dashboard/products" },
-      { label: "Crear Producto", path: "/dashboard/products/create", adminOnly: true },
+      { label: "Crear Producto", path: "/dashboard/products/create" },
     ],
   },
   {

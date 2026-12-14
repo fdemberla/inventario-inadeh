@@ -20,7 +20,8 @@ type Product = {
 
 export default function ViewAllProducts() {
   const { data: session } = useSession();
-  // Edit / delete / create are admin-only (enforced by the API as well)
+  // Any user can create and edit products; deleting is admin-only
+  // (enforced by the API as well)
   const isAdmin = session?.user?.role === USER_ROLES.ADMIN;
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -109,22 +110,22 @@ export default function ViewAllProducts() {
           >
             Editar
           </Button>
-          <Button
-            size="sm"
-            variant="danger"
-            onClick={() =>
-              handleDelete(row.original.ProductID, row.original.ProductName)
-            }
-          >
-            Eliminar
-          </Button>
+          {isAdmin && (
+            <Button
+              size="sm"
+              variant="danger"
+              onClick={() =>
+                handleDelete(row.original.ProductID, row.original.ProductName)
+              }
+            >
+              Eliminar
+            </Button>
+          )}
         </div>
       ),
     },
   ];
-  const columns = isAdmin
-    ? allColumns
-    : allColumns.filter((c) => c.id !== "actions");
+  const columns = allColumns;
 
   if (loading) {
     return (
@@ -148,14 +149,12 @@ export default function ViewAllProducts() {
         { label: "Productos" },
       ]}
       actions={
-        isAdmin ? (
-          <Button
-            variant="primary"
-            onClick={() => router.push("/dashboard/products/create")}
-          >
-            Crear Producto
-          </Button>
-        ) : undefined
+        <Button
+          variant="primary"
+          onClick={() => router.push("/dashboard/products/create")}
+        >
+          Crear Producto
+        </Button>
       }
     >
       <DataTable caption="Productos" data={products} columns={columns} />

@@ -21,10 +21,12 @@ describe("getNavSections", () => {
     const paths = allPaths(GENERAL);
     for (const p of [
       "/dashboard/users", "/dashboard/warehouse", "/dashboard/categories",
-      "/dashboard/units", "/dashboard/suppliers", "/dashboard/products/create",
+      "/dashboard/units", "/dashboard/suppliers",
     ]) {
       expect(paths).not.toContain(p);
     }
+    // Warehouse staff register new products and barcodes
+    expect(paths).toContain("/dashboard/products/create");
     expect(paths).toContain("/dashboard/reports");
   });
 
