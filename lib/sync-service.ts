@@ -9,7 +9,10 @@ import {
   cleanupExpiredScans,
   getSyncStats,
   setSyncMetadata,
-  addConflict,
+  rejectScan,
+  dismissAllConflicts,
+  getUnresolvedConflicts,
+  SyncConflict,
   getCachedProduct,
   cacheProducts,
   cacheWarehouse,
@@ -231,6 +234,25 @@ async function queueScanLocally(
 
 // ============ Sync Operations ============
 
+/** Must match the per-request limit in /api/inventory/scanner/sync. */
+const SYNC_BATCH_SIZE = 50;
+
+/**
+ * Server answers that retrying cannot fix. Anything else (server_error,
+ * unknown) stays queued for the next sync.
+ */
+const PERMANENT_REJECTIONS = new Set([
+  "invalid",
+  "forbidden",
+  "product_not_found",
+  "negative_inventory",
+  "quantity_mismatch",
+]);
+
+export function isPermanentRejection(conflictType?: string): boolean {
+  return !!conflictType && PERMANENT_REJECTIONS.has(conflictType);
+}
+
 let isSyncing = false;
 
 /**
@@ -273,79 +295,79 @@ export async function syncPendingScans(): Promise<SyncResult> {
       };
     }
 
-    // Prepare payload for bulk sync
-    const payload: BulkSyncPayload = {
-      scans: unsyncedScans.map((scan) => ({
-        id: scan.id!,
-        barcode: scan.barcode,
-        warehouseId: scan.warehouseId,
-        operation: scan.operation,
-        quantity: scan.quantity,
-        timestamp: scan.timestamp,
-        deviceId: scan.deviceId,
-        userId: scan.userId,
-        productId: scan.productId,
-        verified: scan.verified,
-      })),
-      deviceId: unsyncedScans[0]?.deviceId || "unknown",
-    };
-
-    const response = await fetch(withBasePath("/api/inventory/scanner/sync"), {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(payload),
-    });
-
-    if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      throw new Error(
-        errorData.message || `Error de sincronización: ${response.status}`,
-      );
-    }
-
-    const data: BulkSyncResponse = await response.json();
-
     let synced = 0;
     let failed = 0;
     let conflicts = 0;
     const errors: string[] = [];
 
-    // Process results
-    for (const result of data.results) {
-      const originalScan = unsyncedScans.find((s) => s.id === result.id);
+    // The endpoint accepts at most SYNC_BATCH_SIZE scans per request: send
+    // them in batches so a long offline session can never get stuck with a
+    // queue the server refuses as a whole.
+    for (let i = 0; i < unsyncedScans.length; i += SYNC_BATCH_SIZE) {
+      const batch = unsyncedScans.slice(i, i + SYNC_BATCH_SIZE);
+      const payload: BulkSyncPayload = {
+        scans: batch.map((scan) => ({
+          id: scan.id!,
+          barcode: scan.barcode,
+          warehouseId: scan.warehouseId,
+          operation: scan.operation,
+          quantity: scan.quantity,
+          timestamp: scan.timestamp,
+          deviceId: scan.deviceId,
+          userId: scan.userId,
+          productId: scan.productId,
+          verified: scan.verified,
+        })),
+        deviceId: batch[0]?.deviceId || "unknown",
+      };
 
-      if (result.success) {
-        await markScanAsSynced(result.id);
-        synced++;
-      } else if (result.conflictType) {
-        // Create conflict record
-        if (originalScan) {
-          await addConflict({
-            pendingScanId: result.id,
-            barcode: originalScan.barcode,
-            warehouseId: originalScan.warehouseId,
-            operation: originalScan.operation,
-            quantity: originalScan.quantity,
-            localTimestamp: originalScan.timestamp,
-            serverTimestamp: data.serverTime,
-            conflictType: result.conflictType as
-              | "quantity_mismatch"
-              | "product_not_found"
-              | "negative_inventory"
-              | "server_error",
-            serverMessage: result.error || "Conflicto detectado",
-          });
+      const response = await fetch(withBasePath("/api/inventory/scanner/sync"), {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          throw new Error("Su sesión expiró. Inicie sesión de nuevo y sincronice.");
         }
-        conflicts++;
-        await markScanAsFailed(result.id, result.error || "Conflict");
-      } else {
-        await markScanAsFailed(result.id, result.error || "Unknown error");
-        failed++;
-        if (result.error) {
-          errors.push(`Scan ${result.id}: ${result.error}`);
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(
+          errorData.message || `Error de sincronización: ${response.status}`,
+        );
+      }
+
+      const data: BulkSyncResponse = await response.json();
+
+      for (const result of data.results) {
+        const originalScan = batch.find((s) => s.id === result.id);
+
+        if (result.success) {
+          await markScanAsSynced(result.id);
+          synced++;
+        } else if (originalScan && isPermanentRejection(result.conflictType)) {
+          // Retrying can never succeed: take it out of the queue so it stops
+          // blocking the scanner, and keep it visible as a rejected scan.
+          await rejectScan(
+            originalScan,
+            result.conflictType as SyncConflict["conflictType"],
+            result.error || "El servidor rechazó el escaneo",
+            data.serverTime,
+          );
+          conflicts++;
+          errors.push(
+            `${originalScan.productName || originalScan.barcode}: ${result.error || "rechazado"}`,
+          );
+        } else {
+          // Transient (server error): keep it queued and retry later
+          await markScanAsFailed(result.id, result.error || "Unknown error");
+          failed++;
+          if (result.error) {
+            errors.push(`Scan ${result.id}: ${result.error}`);
+          }
         }
       }
     }
@@ -502,5 +524,5 @@ export async function refreshProductCache(
 
 // ============ Export for convenience ============
 
-export { getSyncStats, getBlockingStatus };
-export type { SyncStats, BlockingStatus, PendingScan };
+export { getSyncStats, getBlockingStatus, getUnresolvedConflicts, dismissAllConflicts };
+export type { SyncStats, BlockingStatus, PendingScan, SyncConflict };
