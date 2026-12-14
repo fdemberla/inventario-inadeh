@@ -1,12 +1,14 @@
 // // /app/api/products/[id]/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { rawSql, sql } from "@/lib/db";
-import { requireAdmin } from "@/lib/authz";
+import { requireAdmin, requireUser } from "@/lib/authz";
 
 export async function GET(
-  req: Request,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
+  const guard = await requireUser(req);
+  if (guard.error) return guard.error;
   try {
     const { id: idParam } = await context.params;
     const id = parseInt(idParam);

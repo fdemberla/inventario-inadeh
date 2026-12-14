@@ -15,9 +15,12 @@ const ADMIN_PAGE_PREFIXES = [
   "/dashboard/categories",
   "/dashboard/units",
   "/dashboard/suppliers",
-  "/dashboard/products/create",
-  "/dashboard/products/edit",
+  // Products can be created and edited by any active user (warehouse staff
+  // register new items and barcodes); only deleting them is admin-only.
 ];
+
+/** Exposed for tests only. */
+export const ADMIN_PAGE_PREFIXES_FOR_TEST: readonly string[] = ADMIN_PAGE_PREFIXES;
 
 // Extended session user type
 interface ExtendedUser {

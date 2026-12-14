@@ -2,22 +2,18 @@
 
 import { NextResponse, NextRequest } from "next/server";
 import { sql } from "@/lib/db";
-import { getApiAuth, isAdmin } from "@/lib/api-auth";
+import { getApiAuth } from "@/lib/api-auth";
 
 export async function PUT(
   req: NextRequest,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    // Any active user may edit products (e.g. register a new barcode);
+    // deleting stays admin-only.
     const { user } = await getApiAuth(req);
     if (!user) {
       return NextResponse.json({ message: "No autorizado" }, { status: 401 });
-    }
-    if (!isAdmin(user)) {
-      return NextResponse.json(
-        { message: "No tienes permisos de administrador" },
-        { status: 403 },
-      );
     }
 
     const { id } = await context.params;

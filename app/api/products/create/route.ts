@@ -4,7 +4,7 @@ import path from "path";
 import crypto from "crypto";
 import sharp from "sharp";
 import { rawSql } from "@/lib/db";
-import { getApiAuth, isAdmin } from "@/lib/api-auth";
+import { getApiAuth } from "@/lib/api-auth";
 
 export const config = {
   api: {
@@ -15,12 +15,11 @@ export const config = {
 export async function POST(req: NextRequest) {
   try {
     // Auth & RBAC Check
+    // Any active user may create products (warehouse staff register new
+    // items); getApiAuth rejects inactive or unknown users.
     const { user } = await getApiAuth(req);
     if (!user) {
       return NextResponse.json({ message: "No autorizado" }, { status: 401 });
-    }
-    if (!isAdmin(user)) {
-      return NextResponse.json({ message: "No tienes permisos de administrador" }, { status: 403 });
     }
 
     const formData = await req.formData();
