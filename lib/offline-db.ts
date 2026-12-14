@@ -55,6 +55,8 @@ export interface SyncConflict {
     | "quantity_mismatch"
     | "product_not_found"
     | "negative_inventory"
+    | "forbidden"
+    | "invalid"
     | "server_error";
   serverMessage: string;
   resolved: boolean;
@@ -208,7 +210,7 @@ export async function getOfflineDB(): Promise<
         // Show user notification if available
         if (typeof window !== "undefined") {
           const { toast } = await import("react-hot-toast");
-          toast.warning("Se detectó una actualización. Los datos sin sincronizar se han limpiado.", {
+          toast("Se detectó una actualización. Los datos sin sincronizar se han limpiado.", {
             duration: 6000,
           });
         }
@@ -352,6 +354,37 @@ export async function markScanAsFailed(
   }
 }
 
+/**
+ * The server refused this scan for good (not enough stock, unknown product,
+ * no access to the warehouse...). Retrying can never succeed, so the scan
+ * leaves the pending queue — otherwise it would count towards the blocking
+ * limit forever and lock the scanner even after a successful sync. It is
+ * kept as a conflict so the user sees what was rejected and why.
+ */
+export async function rejectScan(
+  scan: PendingScan,
+  conflictType: SyncConflict["conflictType"],
+  serverMessage: string,
+  serverTimestamp?: string,
+): Promise<void> {
+  const db = await getOfflineDB();
+  const tx = db.transaction(["pendingScans", "syncConflicts"], "readwrite");
+  await tx.objectStore("syncConflicts").add({
+    pendingScanId: scan.id!,
+    barcode: scan.barcode,
+    warehouseId: scan.warehouseId,
+    operation: scan.operation,
+    quantity: scan.quantity,
+    localTimestamp: scan.timestamp,
+    serverTimestamp,
+    conflictType,
+    serverMessage,
+    resolved: false,
+  } as SyncConflict);
+  await tx.objectStore("pendingScans").delete(scan.id!);
+  await tx.done;
+}
+
 export async function deleteSyncedScans(): Promise<number> {
   const db = await getOfflineDB();
   const tx = db.transaction("pendingScans", "readwrite");
@@ -410,7 +443,6 @@ export interface BlockingStatus {
 }
 
 export async function getBlockingStatus(): Promise<BlockingStatus> {
-  const db = await getOfflineDB();
   const unsyncedScans = await getUnsyncedScans();
 
   const pendingCount = unsyncedScans.length;
@@ -427,7 +459,7 @@ export async function getBlockingStatus(): Promise<BlockingStatus> {
   }
 
   // Check for unresolved conflicts
-  const conflicts = await db.getAllFromIndex("syncConflicts", "by-resolved", 0);
+  const conflicts = await getUnresolvedConflicts();
   const hasUnresolvedConflicts = conflicts.length > 0;
 
   // Determine warning level and blocking
@@ -436,8 +468,8 @@ export async function getBlockingStatus(): Promise<BlockingStatus> {
   let reason: string | null = null;
 
   if (hasUnresolvedConflicts) {
+    // The banner lists the rejected scans themselves; no extra text here
     warningLevel = "high";
-    reason = `Hay ${conflicts.length} conflicto(s) sin resolver. Revíselos antes de continuar.`;
   }
 
   if (pendingCount >= 10) {
@@ -608,8 +640,10 @@ export async function addConflict(
 
 export async function getUnresolvedConflicts(): Promise<SyncConflict[]> {
   const db = await getOfflineDB();
-  // resolved = false is stored as 0 in IndexedDB
-  return db.getAllFromIndex("syncConflicts", "by-resolved", 0);
+  // Booleans are not valid IndexedDB keys, so the "by-resolved" index never
+  // contains these records: filter instead of querying the index.
+  const all = await db.getAll("syncConflicts");
+  return all.filter((c) => !c.resolved);
 }
 
 export async function resolveConflict(
@@ -627,6 +661,15 @@ export async function resolveConflict(
     conflict.resolvedBy = resolvedBy;
     await db.put("syncConflicts", conflict);
   }
+}
+
+/** Mark every unresolved conflict as seen and discarded. */
+export async function dismissAllConflicts(resolvedBy: string): Promise<number> {
+  const conflicts = await getUnresolvedConflicts();
+  for (const c of conflicts) {
+    await resolveConflict(c.id!, "discard", resolvedBy);
+  }
+  return conflicts.length;
 }
 
 export async function getAllConflicts(): Promise<SyncConflict[]> {

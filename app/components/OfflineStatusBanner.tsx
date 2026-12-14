@@ -10,8 +10,11 @@ import {
   isSyncInProgress,
   getSyncStats,
   getBlockingStatus,
+  getUnresolvedConflicts,
+  dismissAllConflicts,
   SyncStats,
   BlockingStatus,
+  SyncConflict,
 } from "@/lib/sync-service";
 
 interface OfflineStatusBannerProps {
@@ -30,15 +33,18 @@ export default function OfflineStatusBanner({
     null,
   );
   const [lastSyncMessage, setLastSyncMessage] = useState<string | null>(null);
+  const [rejected, setRejected] = useState<SyncConflict[]>([]);
 
   const refreshStats = useCallback(async () => {
     try {
-      const [newStats, newBlockingStatus] = await Promise.all([
+      const [newStats, newBlockingStatus, conflicts] = await Promise.all([
         getSyncStats(),
         getBlockingStatus(),
+        getUnresolvedConflicts(),
       ]);
       setStats(newStats);
       setBlockingStatus(newBlockingStatus);
+      setRejected(conflicts);
     } catch (error) {
       console.error("Error refreshing stats:", error);
     }
@@ -85,9 +91,11 @@ export default function OfflineStatusBanner({
         );
       } else {
         const errorMsg =
-          result.errors.length > 0
-            ? result.errors[0]
-            : `${result.failed} error(es), ${result.conflicts} conflicto(s)`;
+          result.conflicts > 0
+            ? `${result.synced} sincronizado(s), ${result.conflicts} rechazado(s) por el servidor`
+            : result.errors.length > 0
+              ? result.errors[0]
+              : `${result.failed} error(es)`;
         setLastSyncMessage(errorMsg);
       }
 
@@ -102,6 +110,11 @@ export default function OfflineStatusBanner({
 
     // Clear message after 5 seconds
     setTimeout(() => setLastSyncMessage(null), 5000);
+  };
+
+  const handleDismissRejected = async () => {
+    await dismissAllConflicts("usuario");
+    await refreshStats();
   };
 
   // Tone by status (semantic tokens; text/background ≥ 4.5:1 in both themes)
@@ -127,6 +140,7 @@ export default function OfflineStatusBanner({
   if (
     online &&
     stats?.pendingCount === 0 &&
+    rejected.length === 0 &&
     !blockingStatus?.shouldBlock &&
     !lastSyncMessage
   ) {
@@ -156,13 +170,6 @@ export default function OfflineStatusBanner({
             </span>
           )}
 
-          {stats && stats.unresolvedConflicts > 0 && (
-            <span className="text-danger-fg flex items-center gap-1 text-xs font-semibold">
-              <AlertTriangle className="h-4 w-4" aria-hidden="true" />
-              {stats.unresolvedConflicts} conflicto{stats.unresolvedConflicts !== 1 ? "s" : ""}
-            </span>
-          )}
-
           {blockingStatus?.reason && <span className="text-sm">{blockingStatus.reason}</span>}
 
           {lastSyncMessage && <span className="text-sm font-medium">{lastSyncMessage}</span>}
@@ -181,6 +188,37 @@ export default function OfflineStatusBanner({
           </Button>
         )}
       </div>
+
+      {rejected.length > 0 && (
+        <div className="border-line mt-3 border-t pt-3">
+          <p className="flex items-center gap-1.5 text-sm font-semibold">
+            <AlertTriangle className="text-danger-fg h-4 w-4" aria-hidden="true" />
+            {rejected.length === 1
+              ? "1 escaneo no se aplicó"
+              : `${rejected.length} escaneos no se aplicaron`}
+          </p>
+          <p className="text-fg-muted mt-0.5 text-xs">
+            El servidor los rechazó y no cambiaron el inventario. Revise cada caso y,
+            si corresponde, vuelva a registrarlo.
+          </p>
+          <ul className="mt-2 max-h-48 space-y-1.5 overflow-y-auto text-sm">
+            {rejected.map((c) => (
+              <li key={c.id} className="bg-surface-muted rounded-lg px-3 py-2">
+                <span className="font-medium">
+                  {c.operation === "entrada" ? "Entrada" : "Salida"} de {c.quantity} ·{" "}
+                  <span className="font-mono">{c.barcode}</span>
+                </span>
+                <span className="text-fg-muted block text-xs">
+                  {c.serverMessage} · {new Date(c.localTimestamp).toLocaleString()}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <Button onClick={handleDismissRejected} variant="ghost" size="sm" className="mt-2">
+            Entendido, ocultar
+          </Button>
+        </div>
+      )}
 
       {stats?.lastSuccessfulSync && (
         <p className="text-fg-muted mt-1 text-xs">
